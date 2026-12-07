@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REFA-Flussdiagramm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE   Arbeitsstudien-Werkzeug: dicht, genau, ruhig
+   IDEA    der gedruckte REFA-Arbeitsablaufbogen: Kopfblock, linierte Zeilen, fünf Symbolspalten, eine durchgezogene Flusslinie
+   PICTURE das lebende Flussdiagramm selbst; daneben die Durchlaufzeit, zerlegt in ihre Schritte
+   COLOUR  Stahlgrau als Grund, weißes Blatt, schwarze Tinte, Signalrot für Bearbeiten; Blau, Violett, Bernstein, Grau für die übrigen Ablaufarten
+   TYPE    Inter Tight 700 + Inter
+   LAYOUT  schwarze Werkzeugleiste; Formularkopf; Blatt links, Auswertung rechts ab 1200px, darunter gestapelt; am Telefon scrollt das Blatt seitwärts */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--sheet:light-dark(#ffffff,#1f2428);--ink:light-dark(#111417,#e9edf0);--mute:light-dark(#56616b,#9ba6af);--rule:light-dark(#b9c2ca,#3d454d);--rule2:light-dark(#e3e7eb,#2c3238);--field:light-dark(#f1f4f6,#262c31);--band:#0f1214;--acc:light-dark(#e8251a,#ff5546);--cB:var(--acc);--cT:light-dark(#1f5fa8,#62a0e6);--cP:light-dark(#7446b0,#b08fe2);--cW:light-dark(#d98a00,#f2b544);--cL:light-dark(#66717c,#a3adb7)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1480px;margin:0 auto;padding-inline:max(16px,3vw)}
+.top{background:var(--band);color:#fff;padding-block:16px}
+.tophead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand h1{font-size:clamp(26px,3vw,34px)}
+.brand p{margin:2px 0 0;color:#a9b3bc;font-size:14px}
+.logo{width:52px;height:52px;flex:none}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.tb{min-height:40px;padding:0 14px;border-radius:6px;border:1px solid #39414a;background:#22282d;color:#fff;font-size:15px;font-weight:500}
+.tb:hover{background:#2f363d}
+.tb:disabled{opacity:.4;cursor:default}
+.tb.pri{background:#fff;color:#111;border-color:#fff}
+.form{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));background:var(--sheet);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.form label{display:block;padding:8px 12px 6px;box-shadow:1px 0 0 var(--rule2),0 1px 0 var(--rule2)}
+.form label.wide{grid-column:span 2}
+@media(min-width:1100px){.form{grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) repeat(5,minmax(0,1fr))}.form label.wide{grid-column:auto}}
+.form label>span{display:block;font-size:13px;color:var(--mute)}
+.form input,.form select{width:100%;border:0;background:transparent;font-size:16px;font-weight:500;padding:3px 0;border-radius:3px}
+.form select{cursor:pointer}
+.form input:focus{outline:none;box-shadow:0 2px 0 var(--acc)}
+.vbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:16px 0 10px}
+.tabs{display:inline-flex;background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:3px}
+.tab{min-height:40px;border:0;background:transparent;padding:0 16px;border-radius:6px;font-weight:600;color:var(--mute)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--sheet)}
+.tab small{font-weight:500;opacity:.8;margin-left:4px;font-size:13px}
+.ghost{min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--rule);background:transparent;font-weight:500;font-size:15px}
+.ghost:hover{background:var(--sheet)}
+.note{font-size:13px;color:var(--mute);margin:0}
+.res{margin-top:16px;display:grid;gap:18px 32px}
+@media(min-width:900px){.res{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center}}
+.res .kpis{margin-top:0}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse}
+#tbl{width:100%;min-width:1060px;table-layout:fixed;isolation:isolate}
+#tbl th{font-size:13px;font-weight:600;color:var(--mute);text-align:left;padding:10px 6px 8px;border-bottom:2px solid var(--ink);vertical-align:bottom;line-height:1.2}
+#tbl td{border-bottom:1px solid var(--rule2);padding:0 6px;height:44px}
+#tbl .c-nr{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;padding-right:8px}
+#tbl .c-s{padding:0;text-align:center;position:relative}
+#tbl th.c-s svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;display:block;margin:0 auto}
+#tbl .c-n{text-align:right;white-space:nowrap}
+#tbl .c-a{text-align:right;white-space:nowrap;padding-right:8px}
+#tbl td input{width:100%;border:0;background:transparent;font-size:16px;padding:8px 5px;border-radius:4px}
+#tbl td input::placeholder{color:var(--mute);opacity:.7}
+#tbl td input:hover{background:var(--field)}
+#tbl td input:focus{background:var(--field);outline:2px solid var(--acc);outline-offset:-2px}
+#tbl .c-n input{text-align:right;font-variant-numeric:tabular-nums}
+#tbl tbody tr:hover td{background:color-mix(in srgb,var(--field) 55%,transparent)}
+.cum{color:var(--mute);font-variant-numeric:tabular-nums}
+.sym{width:100%;height:43px;border:0;background:transparent;padding:0;display:grid;place-items:center;position:relative}
+.sym svg{width:24px;height:24px;fill:none;stroke:var(--rule);stroke-width:1.6;stroke-linejoin:round}
+.sym:hover svg{stroke:var(--c)}
+.sym.on{z-index:2}
+.sym.on svg{fill:var(--c);stroke:var(--c)}
+.ln{position:absolute;left:0;top:0;width:500%;height:200%;overflow:visible;pointer-events:none;z-index:1}
+.ln line{stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
+.act{width:30px;height:34px;border:0;border-radius:4px;background:transparent;color:var(--mute);font-size:17px;line-height:1}
+.act:hover{background:var(--field);color:var(--ink)}
+.act.del:hover{color:var(--acc)}
+#tbl tfoot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:600;height:42px;font-variant-numeric:tabular-nums}
+#tbl tfoot .c-s{font-size:14px}
+#tbl .empty td{height:88px;text-align:center;color:var(--mute)}
+.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-top:1px solid var(--rule2)}
+.foot b{font-size:14px;font-weight:600;margin-right:4px}
+.qa{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px 0 9px;border-radius:6px;border:1px solid var(--rule);background:var(--sheet);font-size:15px;font-weight:500}
+.qa svg{width:20px;height:20px;stroke-width:1.6;stroke-linejoin:round;fill:var(--c);stroke:var(--c)}
+.qa:hover{border-color:var(--c)}
+.keys{font-size:13px;color:var(--mute);margin:0 0 0 auto}
+.sum{display:grid;gap:16px;margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:start}
+.sh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;align-items:center;margin-top:14px;font-size:14px}
+.sh span{white-space:nowrap}
+.sh span svg{width:16px;height:16px;fill:var(--c);stroke:var(--c);stroke-width:1.6;vertical-align:-3px;margin-right:6px}
+.sh .trk{height:14px;background:var(--rule2);border-radius:3px;overflow:hidden}
+.sh .trk i{display:block;height:100%;background:var(--c)}
+.sh b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.sh b small{color:var(--mute);font-weight:500;font-size:13px;margin-left:6px}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:16px}
+.card h2{font-size:clamp(22px,2vw,26px)}
+.card h3{font-size:17px;margin-bottom:4px}
+.sub{margin:6px 0 0;color:var(--mute);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule2);border:1px solid var(--rule2);margin-top:14px;border-radius:6px;overflow:hidden}
+.kpi{background:var(--sheet);padding:10px 12px}
+.kpi b{display:block;font:700 clamp(24px,2.3vw,30px)/1.15 "Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi b small{font-size:15px;font-weight:600;color:var(--mute);margin-left:3px;letter-spacing:0}
+.kpi span{display:block;font-size:13px;color:var(--mute)}
+.kpi.main b{color:var(--acc)}
+.meter{height:6px;background:var(--rule2);border-radius:3px;margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--cB)}
+.cmp{width:100%;font-size:14px;margin-top:8px}
+.cmp th{font-size:13px;color:var(--mute);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--ink);text-align:right}
+.cmp td{padding:6px 4px;border-bottom:1px solid var(--rule2);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:top}
+.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp td small{display:block;color:var(--mute);font-size:13px}
+.cmp td svg{width:16px;height:16px;fill:var(--c);stroke:var(--c);stroke-width:1.6;vertical-align:-3px;margin-right:6px}
+.cmp tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
+.cmp .save{font-weight:700}
+.cmp .more{color:var(--acc);font-weight:600}
+.tl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:12px}
+.tl .k{font-size:13px;font-weight:600}
+.tl .v{font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{height:30px}
+.bar{display:flex;gap:1px;height:100%;border-radius:4px;overflow:hidden;background:var(--sheet)}
+.bar i{display:block;flex-basis:0;min-width:2px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;padding:0;margin:12px 0 0;font-size:13px}
+.leg li{display:flex;align-items:center;gap:6px}
+.leg svg{width:16px;height:16px;fill:var(--c);stroke:var(--c);stroke-width:1.6}
+.info{margin-top:28px;padding-block:28px 40px;border-top:1px solid var(--rule)}
+.info h2{font-size:clamp(24px,2.4vw,30px);margin-bottom:14px}
+.arts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;list-style:none;padding:0;margin:0}
+.arts li{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:14px}
+.arts svg{width:34px;height:34px;fill:var(--c);stroke:var(--c);stroke-width:1.4;stroke-linejoin:round}
+.arts b{display:block;font-size:16px;margin-top:6px}
+.arts p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.how{margin:20px 0 0;padding-left:20px;max-width:70ch;font-size:15px}
+.how li{margin-bottom:4px}
+.small{font-size:13px;color:var(--mute);margin-top:16px}
+dialog{border:1px solid var(--rule);border-radius:10px;padding:0;background:var(--sheet);color:var(--ink);width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+dialog::backdrop{background:rgb(10 12 14/.55)}
+.dlg{padding:20px;display:grid;gap:12px}
+.dlg h2{font-size:24px}
+.dlg p{margin:0;font-size:14px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;cursor:pointer;font-size:15px}
+.seg label:has(input:checked){border-color:var(--ink);background:var(--field);font-weight:600}
+.dlg textarea{width:100%;height:180px;border:1px solid var(--rule);border-radius:6px;background:var(--field);padding:10px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+.prev{border:1px solid var(--rule);border-radius:6px;background:#fff;max-height:260px;overflow:auto}
+.prev img{display:block;width:100%;height:auto}
+.dbtn{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.dbtn button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--sheet);font-weight:600}
+.dbtn .go{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.err{color:var(--acc)!important;min-height:1.2em}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--ink);color:var(--sheet);padding:10px 16px;border-radius:8px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);z-index:10}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:600px){.form label.wide{grid-column:auto}.keys{margin:0}.brand p{display:none}}
+@media print{
+:root{color-scheme:light}
+@page{size:A4 landscape;margin:10mm}
+body{background:#fff;font-size:12px}
+.top{background:#fff;color:#000;padding:0}
+.brand p,.logo,.tools,.vbar .ghost,.note,.foot,.c-a,.act,.info,#toast,.tab[aria-selected=false]{display:none!important}
+.wrap{max-width:none;padding:0}
+.form{margin-top:8px}
+.sheet,.card,.form{border-color:#999}
+.scroll{overflow:visible}
+#tbl{min-width:0}
+#tbl td{height:30px}
+.sym{height:29px}
+#tbl td input{font-size:12px;padding:2px}
+.sum{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px;break-inside:avoid}
+.res{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);margin-top:8px;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap tophead">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 52 52" aria-hidden="true"><polyline points="12,11 26,26 40,41" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="11" r="8" fill="#e8251a"/><path d="M3 9h10V4.5l8 7.5-8 7.5V15H3z" transform="translate(16.5 16) scale(.8)" fill="#fff"/><rect x="33" y="34" width="14" height="14" fill="#fff"/></svg>
+      <div><h1>REFA-Flussdiagramm</h1><p>Arbeitsabläufe mit Ablaufarten, Wegen und Zeiten erfassen und auswerten</p></div>
+    </div>
+    <nav class="tools" aria-label="Werkzeuge">
+      <button class="tb" id="bUndo" title="Rückgängig (Strg+Z)">Rückgängig</button>
+      <button class="tb" id="bRedo" title="Wiederholen (Strg+Y)">Wiederholen</button>
+      <button class="tb" id="bNew">Neu</button>
+      <button class="tb" id="bSample">Beispiel</button>
+      <button class="tb" id="bOpen">Öffnen</button>
+      <button class="tb pri" id="bExport">Exportieren</button>
+      <button class="tb" id="bPrint">Drucken / PDF</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="form" id="form" aria-label="Kopfdaten">
+    <label class="wide"><span>Arbeitsablauf</span><input id="m-titel" data-m="titel" placeholder="z. B. Flansch fertigen"></label>
+    <label><span>Arbeitsgegenstand</span><input id="m-gegenstand" data-m="gegenstand" placeholder="Teil, Material"></label>
+    <label><span>Abteilung / Ort</span><input id="m-ort" data-m="ort"></label>
+    <label><span>Erstellt von</span><input id="m-ersteller" data-m="ersteller"></label>
+    <label><span>Datum</span><input id="m-datum" data-m="datum" type="date"></label>
+    <label><span>Menge (Stück)</span><input id="m-menge" data-m="menge" inputmode="decimal"></label>
+    <label><span>Zeiteinheit</span><select id="m-einheit" data-m="einheit"><option value="min">min (Minuten)</option><option value="s">s (Sekunden)</option><option value="h">h (Stunden)</option><option value="HM">HM (1/100 min)</option></select></label>
+  </section>
+
+  <section class="card res" aria-live="polite" aria-label="Ergebnis">
+    <div>
+      <h2 id="sHead"></h2>
+      <p class="sub" id="sSub"></p>
+      <div class="tl" id="tl"></div>
+      <ul class="leg" id="leg"></ul>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <div class="vbar">
+    <div class="tabs" role="tablist" aria-label="Variante">
+      <button class="tab" role="tab" data-v="ist" id="tabIst">Ist-Zustand <small id="nIst"></small></button>
+      <button class="tab" role="tab" data-v="soll" id="tabSoll">Soll-Zustand <small id="nSoll"></small></button>
+    </div>
+    <button class="ghost" id="bCopy">Ist als Soll übernehmen</button>
+    <p class="note" id="note">Beispieldaten – mit „Neu“ beginnst du ein leeres Diagramm.</p>
+  </div>
+
+  <section class="sheet" aria-label="Flussdiagramm">
+      <div class="scroll">
+        <table id="tbl">
+          <colgroup><col style="width:44px"><col><col style="width:44px"><col style="width:44px"><col style="width:44px"><col style="width:44px"><col style="width:44px"><col style="width:78px"><col style="width:84px"><col style="width:84px"><col style="width:190px"><col style="width:136px"></colgroup>
+          <thead><tr>
+            <th class="c-nr">Nr.</th><th>Ablaufabschnitt</th>
+            <th class="c-s" title="Bearbeiten"><svg viewBox="0 0 24 24" aria-label="Bearbeiten"><use href="#i-B"/></svg></th>
+            <th class="c-s" title="Transportieren"><svg viewBox="0 0 24 24" aria-label="Transportieren"><use href="#i-T"/></svg></th>
+            <th class="c-s" title="Prüfen"><svg viewBox="0 0 24 24" aria-label="Prüfen"><use href="#i-P"/></svg></th>
+            <th class="c-s" title="Warten"><svg viewBox="0 0 24 24" aria-label="Warten"><use href="#i-W"/></svg></th>
+            <th class="c-s" title="Lagern"><svg viewBox="0 0 24 24" aria-label="Lagern"><use href="#i-L"/></svg></th>
+            <th class="c-n">Weg<br>m</th><th class="c-n">Zeit<br><span class="unit">min</span></th><th class="c-n">Σ Zeit<br><span class="unit">min</span></th><th>Bemerkung</th><th class="c-a"><span hidden>Aktionen</span></th>
+          </tr></thead>
+          <tbody id="tb"></tbody>
+          <tfoot id="tf"></tfoot>
+        </table>
+      </div>
+      <div class="foot" id="quick">
+        <b>Schritt hinzufügen:</b>
+        <button class="qa" data-add="B" style="--c:var(--cB)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-B"/></svg>Bearbeiten</button>
+        <button class="qa" data-add="T" style="--c:var(--cT)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-T"/></svg>Transportieren</button>
+        <button class="qa" data-add="P" style="--c:var(--cP)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-P"/></svg>Prüfen</button>
+        <button class="qa" data-add="W" style="--c:var(--cW)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-W"/></svg>Warten</button>
+        <button class="qa" data-add="L" style="--c:var(--cL)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-L"/></svg>Lagern</button>
+        <p class="keys">Alt+1…5 wechselt die Ablaufart · Enter legt den nächsten Schritt an · Alt+↑/↓ verschiebt</p>
+      </div>
+  </section>
+
+  <div class="sum" aria-label="Auswertung">
+    <div class="card">
+      <h3>Ist und Soll je Ablaufart</h3>
+      <p class="sub">Zeit in <span class="unit">min</span>, darunter die Anzahl der Schritte</p>
+      <div class="scroll"><table class="cmp" id="cmp"></table></div>
+    </div>
+    <div class="card">
+      <h3 id="shH">Zeitanteile je Ablaufart</h3>
+      <p class="sub">Anteil an der Durchlaufzeit; nur Bearbeiten ist wertschöpfend</p>
+      <div class="sh" id="share"></div>
+    </div>
+  </div>
+
+  <section class="info" aria-labelledby="infoH">
+    <h2 id="infoH">Die fünf Ablaufarten nach REFA</h2>
+    <ul class="arts">
+      <li style="--c:var(--cB)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-B"/></svg><b>Bearbeiten</b><p>Der Arbeitsgegenstand wird verändert: Form, Lage, Zusammensetzung. Der einzige wertschöpfende Anteil.</p></li>
+      <li style="--c:var(--cT)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-T"/></svg><b>Transportieren</b><p>Ortsveränderung (Fördern) des Arbeitsgegenstands, zum Beispiel mit Hubwagen, Stapler oder von Hand.</p></li>
+      <li style="--c:var(--cP)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-P"/></svg><b>Prüfen</b><p>Vergleich von Menge oder Qualität mit den Vorgaben, etwa Maßkontrolle oder Zählen.</p></li>
+      <li style="--c:var(--cW)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-W"/></svg><b>Warten</b><p>Ablaufbedingtes oder zusätzliches Liegen: der Gegenstand wartet auf Maschine, Person oder Transport.</p></li>
+      <li style="--c:var(--cL)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-L"/></svg><b>Lagern</b><p>Geplantes Liegen im Lager; Entnahme nur mit Beleg oder Abruf.</p></li>
+    </ul>
+    <ol class="how">
+      <li>Kopfdaten eintragen: Arbeitsablauf, Arbeitsgegenstand, Menge und Zeiteinheit.</li>
+      <li>Schritte anlegen und je Zeile das Symbol der Ablaufart anklicken – die Flusslinie verbindet sie automatisch.</li>
+      <li>Weg in Metern und Zeit je Schritt eintragen; Summen, Durchlaufzeit und Wertschöpfungsanteil rechnen mit.</li>
+      <li>Mit „Ist als Soll übernehmen“ eine Verbesserung entwerfen und beide Zustände vergleichen.</li>
+      <li>Als JSON (zum Weiterbearbeiten), CSV (für Excel) oder SVG-Grafik exportieren.</li>
+    </ol>
+    <p class="small">Alles wird automatisch in diesem Browser gespeichert. Für dauerhaftes Sichern oder Weitergeben: Exportieren → JSON, später über „Öffnen“ wieder laden.</p>
+  </section>
+</main>
+
+<dialog id="dEx" aria-labelledby="exH">
+  <form method="dialog" class="dlg">
+    <h2 id="exH">Exportieren</h2>
+    <div class="seg" role="radiogroup" aria-label="Format">
+      <label><input type="radio" name="fmt" value="json" checked> JSON – Projektdatei</label>
+      <label><input type="radio" name="fmt" value="csv"> CSV – für Excel</label>
+      <label><input type="radio" name="fmt" value="svg"> SVG – Grafik</label>
+    </div>
+    <p id="exInfo"></p>
+    <div class="prev" id="exPrev" hidden><img id="exImg" alt="Vorschau des Flussdiagramms"></div>
+    <textarea id="exTxt" readonly aria-label="Exportinhalt"></textarea>
+    <div class="dbtn">
+      <button type="button" id="exCopy">Kopieren</button>
+      <button type="button" class="go" id="exSave">Datei speichern</button>
+      <button value="close">Schließen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dOp" aria-labelledby="opH">
+  <form method="dialog" class="dlg">
+    <h2 id="opH">Diagramm öffnen</h2>
+    <p>Eine zuvor exportierte JSON-Datei wählen oder ihren Inhalt einfügen. Das aktuelle Diagramm lässt sich danach mit „Rückgängig“ zurückholen.</p>
+    <input type="file" id="opFile" accept=".json,application/json">
+    <textarea id="opTxt" placeholder='{"meta": {...}, "ist": [...], "soll": [...]}' aria-label="JSON-Inhalt"></textarea>
+    <p class="err" id="opErr" role="alert"></p>
+    <div class="dbtn">
+      <button value="close">Abbrechen</button>
+      <button type="button" class="go" id="opLoad">Laden</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script>
+{
+const KEYS=['B','T','P','W','L'];
+const NAME={B:'Bearbeiten',T:'Transportieren',P:'Prüfen',W:'Warten',L:'Lagern'};
+const PATH={B:'M12 4a8 8 0 1 1 0 16a8 8 0 1 1 0-16z',T:'M3 9h10V4.5l8 7.5-8 7.5V15H3z',P:'M4.5 4.5h15v15h-15z',W:'M5 4.5h6.5a7.5 7.5 0 0 1 0 15H5z',L:'M3 5h18l-9 15z'};
+const HEX={B:'#e8251a',T:'#1f5fa8',P:'#7446b0',W:'#d98a00',L:'#66717c'};
+const UNITS=['min','s','h','HM'];
+const LS='refa-flussdiagramm-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+const fmt=(n,d=1)=>(Math.abs(n)<1e-9?0:n).toLocaleString('de-DE',{maximumFractionDigits:d});
+const fmtC=n=>String(Math.round(n*100)/100).replace('.',',');
+const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${k}"/></svg>`;
+const str=v=>v==null?'':typeof v==='number'?String(v).replace('.',','):String(v);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const row=(t,d='',m='',z='',r='')=>({t,d,m:str(m),z:str(z),r});
+const unit=()=>S.meta.einheit||'min';
+
+document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true">'+KEYS.map(k=>`<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${PATH[k]}"/></symbol>`).join('')+'</svg>');
+
+function sample(){return{sample:true,v:'ist',
+  meta:{titel:'Flansch fertigen',gegenstand:'Flansch Ø 120 mm, Stahl S235',ort:'Fertigung Halle 2',ersteller:'M. Beispiel',datum:today(),menge:'50',einheit:'min'},
+  ist:[row('L','Rohteile liegen im Materiallager','',45,'bis Abruf durch Meister'),row('T','Mit Hubwagen zur Säge fahren',60,6),row('W','Warten auf freie Säge','',25,'Säge belegt'),row('B','Stangen auf Länge sägen','',40),row('T','Zur Drehmaschine bringen',45,5),row('W','Liegen vor der Drehmaschine','',35,'Maschine wird gerüstet'),row('B','Flansche drehen (außen und innen)','',95),row('T','Zum Prüfplatz tragen',30,4),row('P','Maße mit Messschieber prüfen','',20,'100 % Kontrolle'),row('W','Warten auf Entgratplatz','',15),row('B','Entgraten','',25),row('T','Ins Zwischenlager bringen',80,7),row('L','Zwischenlager bis Abruf Montage','',60)],
+  soll:[row('L','Rohteile im Materiallager (Kanban-Abruf)','',15,'Abruf vorab'),row('T','Mit Hubwagen zur Säge fahren',60,6),row('B','Stangen auf Länge sägen','',40),row('T','Rollenbahn zur Drehmaschine',10,2,'Maschinen nebeneinander'),row('B','Flansche drehen (außen und innen)','',95,'Rüsten während Sägen'),row('P','Werkerselbstprüfung an der Maschine','',12,'Stichprobe 1 von 5'),row('B','Entgraten direkt an der Maschine','',25),row('T','Direkt zur Montage bringen',70,6)]}}
+function blank(){return{sample:false,v:'ist',meta:{titel:'',gegenstand:'',ort:'',ersteller:'',datum:today(),menge:'1',einheit:'min'},ist:[row('B')],soll:[]}}
+function norm(o){
+  if(Array.isArray(o))o={ist:o};
+  if(!o||typeof o!=='object'||!Array.isArray(o.ist))throw new Error('format');
+  const rows=a=>Array.isArray(a)?a.filter(r=>r&&typeof r==='object').map(r=>row(KEYS.includes(r.t)?r.t:(KEYS.find(k=>NAME[k]===r.art)||'B'),str(r.d),r.m,r.z,str(r.r))):[];
+  const m=o.meta&&typeof o.meta==='object'?o.meta:{};
+  return{sample:!!o.sample,v:o.v==='soll'?'soll':'ist',meta:{titel:str(m.titel),gegenstand:str(m.gegenstand),ort:str(m.ort),ersteller:str(m.ersteller),datum:/^\d{4}-\d\d-\d\d$/.test(m.datum)?m.datum:'',menge:str(m.menge),einheit:UNITS.includes(m.einheit)?m.einheit:'min'},ist:rows(o.ist),soll:rows(o.soll)};
+}
+let S;
+try{const j=localStorage.getItem(LS);S=j?norm(JSON.parse(j)):sample()}catch(e){S=sample()}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const cur=()=>S[S.v];
+function stats(rows){const o={n:rows.length,z:0,m:0,by:{}};KEYS.forEach(k=>o.by[k]={n:0,z:0,m:0});rows.forEach(r=>{const z=num(r.z),m=num(r.m),b=o.by[r.t];b.n++;b.z+=z;b.m+=m;o.z+=z;o.m+=m});return o}
+
+/* Verlauf für Rückgängig / Wiederholen */
+const U=[],R=[];let pend=null;
+function push(snap){U.push(snap);if(U.length>200)U.shift();R.length=0}
+function commit(fn,focus){push(JSON.stringify(S));fn();S.sample=false;save();render(focus)}
+function undo(){if(!U.length)return;R.push(JSON.stringify(S));S=JSON.parse(U.pop());save();render();toast('Rückgängig gemacht')}
+function redo(){if(!R.length)return;U.push(JSON.stringify(S));S=JSON.parse(R.pop());save();render();toast('Wiederhergestellt')}
+function touch(){if(pend){push(pend);pend=null}S.sample=false}
+
+const tb=$('#tb');
+function keyOf(el){if(!el||!tb.contains(el))return null;const tr=el.closest('tr');const d=el.dataset;const sel=d.f?`[data-f="${d.f}"]`:d.t?`[data-t="${d.t}"]`:d.a?`[data-a="${d.a}"]`:null;return tr&&sel?[+tr.dataset.i,sel]:null}
+
+function renderTable(){
+  const rows=cur();
+  tb.innerHTML=rows.length?rows.map((r,i)=>{
+    const nx=rows[i+1],a=KEYS.indexOf(r.t);
+    const ln=nx?`<svg class="ln" viewBox="0 0 5 2" preserveAspectRatio="none" aria-hidden="true"><line x1="${a+.5}" y1=".5" x2="${KEYS.indexOf(nx.t)+.5}" y2="1.5"/></svg>`:'';
+    return `<tr data-i="${i}"><td class="c-nr">${i+1}</td><td><input data-f="d" value="${esc(r.d)}" placeholder="Ablaufabschnitt beschreiben" aria-label="Ablaufabschnitt ${i+1}"></td>`+
+    KEYS.map((k,j)=>`<td class="c-s">${j?'':ln}<button type="button" class="sym${r.t===k?' on':''}" data-t="${k}" style="--c:var(--c${k})" aria-pressed="${r.t===k}" aria-label="${NAME[k]}, Schritt ${i+1}" title="${NAME[k]} (Alt+${j+1})">${ico(k)}</button></td>`).join('')+
+    `<td class="c-n"><input data-f="m" inputmode="decimal" value="${esc(r.m)}" aria-label="Weg in Metern, Schritt ${i+1}"></td><td class="c-n"><input data-f="z" inputmode="decimal" value="${esc(r.z)}" aria-label="Zeit, Schritt ${i+1}"></td><td class="c-n cum" data-cum="${i}"></td><td><input data-f="r" value="${esc(r.r)}" aria-label="Bemerkung, Schritt ${i+1}"></td>`+
+    `<td class="c-a"><button type="button" class="act" data-a="ins" title="Schritt darunter einfügen" aria-label="Schritt nach ${i+1} einfügen">+</button><button type="button" class="act" data-a="up" title="Nach oben (Alt+↑)" aria-label="Schritt ${i+1} nach oben">↑</button><button type="button" class="act" data-a="down" title="Nach unten (Alt+↓)" aria-label="Schritt ${i+1} nach unten">↓</button><button type="button" class="act del" data-a="del" title="Schritt löschen" aria-label="Schritt ${i+1} löschen">×</button></td></tr>`;
+  }).join(''):`<tr class="empty"><td colspan="12">Noch keine Schritte. Unten eine Ablaufart wählen, um den ersten Ablaufabschnitt anzulegen.</td></tr>`;
+}
+
+function renderCalc(){
+  const rows=cur(),u=unit();let c=0;
+  document.querySelectorAll('.unit').forEach(e=>e.textContent=u);
+  rows.forEach((r,i)=>{c+=num(r.z);const e=tb.querySelector(`[data-cum="${i}"]`);if(e)e.textContent=r.z===''&&!c?'':fmt(c)});
+  const s=stats(rows);
+  $('#tf').innerHTML=`<tr><td></td><td>Summe · ${s.n} ${s.n===1?'Schritt':'Schritte'}</td>${KEYS.map(k=>`<td class="c-s">${s.by[k].n||''}</td>`).join('')}<td class="c-n">${fmt(s.m)}</td><td class="c-n">${fmt(s.z)}</td><td></td><td></td><td></td></tr>`;
+  $('#nIst').textContent=S.ist.length;$('#nSoll').textContent=S.soll.length;
+  $('#note').hidden=!S.sample;
+  $('#bUndo').disabled=!U.length;$('#bRedo').disabled=!R.length;
+  renderSum();
+}
+
+function renderSum(){
+  const u=esc(unit()),I=stats(S.ist),O=stats(S.soll),A=S.v==='ist'?I:O,lab=S.v==='ist'?'Ist':'Soll',both=S.ist.length&&S.soll.length;
+  const pB=A.z?A.by.B.z/A.z*100:0,wl=A.by.W.z+A.by.L.z,menge=num(S.meta.menge);
+  let head,sub;
+  if(both&&I.z&&O.z){const d=I.z-O.z;head=d>0?`Der Soll-Ablauf spart ${fmt(d)} ${u} Durchlaufzeit`:d<0?`Der Soll-Ablauf dauert ${fmt(-d)} ${u} länger`:'Ist und Soll dauern gleich lang';sub=`Ist ${fmt(I.z)} ${u} → Soll ${fmt(O.z)} ${u} (${d>0?'−':d<0?'+':'±'}${fmt(Math.abs(d)/I.z*100,0)} %), Weg ${fmt(I.m)} m → ${fmt(O.m)} m`}
+  else if(A.z){head=`${fmt(pB,0)} % der Durchlaufzeit sind Bearbeitung`;sub=`Warten und Lagern: ${fmt(wl)} ${u} (${fmt(wl/A.z*100,0)} %) – hier liegt das größte Potenzial.`}
+  else{head='Noch keine Zeiten erfasst';sub='Zeit je Ablaufabschnitt eintragen, die Auswertung rechnet sofort mit.'}
+  $('#sHead').textContent=head;$('#sSub').textContent=sub;
+  $('#kpis').innerHTML=`<div class="kpi main"><b>${fmt(A.z)}<small>${u}</small></b><span>Durchlaufzeit ${lab}${menge>1&&A.z?` · ${fmt(A.z/menge,2)} ${u} je Stück`:''}</span></div>`+
+    `<div class="kpi"><b>${fmt(pB,0)}<small>%</small></b><span>Wertschöpfung (Bearbeiten)</span><div class="meter"><i style="width:${Math.min(100,pB).toFixed(1)}%"></i></div></div>`+
+    `<div class="kpi"><b>${fmt(A.m)}<small>m</small></b><span>Transportweg · ${A.by.T.n} Transporte</span></div>`+
+    `<div class="kpi"><b>${fmt(wl)}<small>${u}</small></b><span>Warten und Lagern · ${A.by.W.n+A.by.L.n} Schritte</span></div>`;
+  const has=S.soll.length>0,dlt=(a,b)=>{const d=b-a;return !has?'–':`<span class="${d<0?'save':d>0?'more':''}">${d>0?'+':d<0?'−':'±'}${fmt(Math.abs(d))}</span>`};
+  $('#cmp').innerHTML=`<thead><tr><th>Ablaufart</th><th>Ist</th><th>Soll</th><th>Δ</th></tr></thead><tbody>`+
+    KEYS.map(k=>`<tr><td style="--c:var(--c${k})">${ico(k)}${NAME[k]}</td><td>${fmt(I.by[k].z)}<small>${I.by[k].n}×</small></td><td>${has?`${fmt(O.by[k].z)}<small>${O.by[k].n}×</small>`:'–'}</td><td>${dlt(I.by[k].z,O.by[k].z)}</td></tr>`).join('')+
+    `<tr class="tot"><td>Durchlaufzeit</td><td>${fmt(I.z)}<small>${I.n}×</small></td><td>${has?`${fmt(O.z)}<small>${O.n}×</small>`:'–'}</td><td>${dlt(I.z,O.z)}</td></tr>`+
+    `<tr><td>Weg in m</td><td>${fmt(I.m)}</td><td>${has?fmt(O.m):'–'}</td><td>${dlt(I.m,O.m)}</td></tr></tbody>`;
+  const mx=Math.max(I.z,O.z)||1,line=(k,rows,t)=>{const segs=rows.map((r,i)=>[r,i]).filter(([r])=>num(r.z)>0);return `<span class="k">${k}</span><div class="track"><div class="bar" style="width:${(t/mx*100).toFixed(2)}%">${segs.map(([r,i])=>`<i style="flex-grow:${num(r.z)};background:var(--c${r.t})" title="${i+1}. ${esc(r.d||NAME[r.t])} · ${fmt(num(r.z))} ${u}"></i>`).join('')}</div></div><span class="v">${t?fmt(t)+' '+u:'–'}</span>`};
+  $('#tl').innerHTML=line('Ist',S.ist,I.z)+line('Soll',S.soll,O.z);
+  $('#shH').textContent='Zeitanteile je Ablaufart ('+lab+')';
+  $('#share').innerHTML=KEYS.map(k=>{const p=A.z?A.by[k].z/A.z*100:0;return `<span style="--c:var(--c${k})">${ico(k)}${NAME[k]}</span><div class="trk" style="--c:var(--c${k})"><i style="width:${p.toFixed(1)}%"></i></div><b>${fmt(A.by[k].z)} ${u}<small>${fmt(p,0)} %</small></b>`}).join('');
+  $('#leg').innerHTML=KEYS.map(k=>`<li style="--c:var(--c${k})">${ico(k)}${NAME[k]}</li>`).join('');
+}
+
+function renderMeta(){document.querySelectorAll('[data-m]').forEach(el=>{if(el!==document.activeElement)el.value=S.meta[el.dataset.m]??''})}
+function render(focus){
+  const k=focus||keyOf(document.activeElement);
+  renderMeta();
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===S.v));
+  renderTable();renderCalc();
+  if(k){const el=tb.querySelector(`tr[data-i="${k[0]}"] ${k[1]}`);if(el)el.focus()}
+}
+
+/* Bearbeiten im Blatt */
+const setType=(i,k)=>{if(cur()[i]&&cur()[i].t!==k)commit(()=>{cur()[i].t=k},[i,`[data-t="${k}"]`])};
+const move=(i,d)=>{const j=i+d,a=cur();if(j<0||j>=a.length)return;commit(()=>{[a[i],a[j]]=[a[j],a[i]]},[j,`[data-a="${d<0?'up':'down'}"]`])};
+document.addEventListener('focusin',e=>{if(e.target.matches('[data-f],[data-m]'))pend=JSON.stringify(S)});
+document.addEventListener('focusout',()=>{pend=null});
+tb.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const i=+e.target.closest('tr').dataset.i;touch();cur()[i][f]=e.target.value;save();renderCalc()});
+tb.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const i=+b.closest('tr').dataset.i,a=b.dataset.a;
+  if(b.dataset.t)return setType(i,b.dataset.t);
+  if(a==='ins')commit(()=>cur().splice(i+1,0,row(cur()[i].t)),[i+1,'[data-f="d"]']);
+  if(a==='up'||a==='down')move(i,a==='up'?-1:1);
+  if(a==='del'){const n=cur().length-1;commit(()=>cur().splice(i,1),n?[Math.min(i,n-1),'[data-a="del"]']:null);toast(`Schritt ${i+1} gelöscht – Strg+Z holt ihn zurück`)}
+});
+tb.addEventListener('keydown',e=>{
+  const tr=e.target.closest('tr');if(!tr||tr.classList.contains('empty'))return;const i=+tr.dataset.i;
+  const dg=/^(Digit|Numpad)([1-5])$/.exec(e.code);
+  if(e.altKey&&dg){e.preventDefault();setType(i,KEYS[+dg[2]-1]);return}
+  if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();move(i,e.key==='ArrowUp'?-1:1);return}
+  if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();const f=e.target.dataset.f;
+    if(i===cur().length-1)commit(()=>cur().push(row('B')),[i+1,'[data-f="d"]']);
+    else tb.querySelector(`tr[data-i="${i+1}"] [data-f="${f}"]`)?.focus()}
+});
+$('#quick').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const n=cur().length;commit(()=>cur().push(row(b.dataset.add)),[n,'[data-f="d"]'])});
+$('#form').addEventListener('input',e=>{const k=e.target.dataset.m;if(!k)return;touch();S.meta[k]=e.target.value;save();renderCalc()});
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{S.v=t.dataset.v;save();render()}));
+$('#bCopy').addEventListener('click',()=>{const had=S.soll.length;commit(()=>{S.soll=S.ist.map(r=>({...r}));S.v='soll'});toast(had?'Soll durch Ist ersetzt – Strg+Z macht es rückgängig':'Ist-Ablauf als Soll übernommen – jetzt verbessern')});
+$('#bUndo').addEventListener('click',undo);
+$('#bRedo').addEventListener('click',redo);
+$('#bNew').addEventListener('click',()=>{commit(()=>{S=blank()},[0,'[data-f="d"]']);$('#m-titel').focus();toast('Neues Diagramm – „Rückgängig“ holt das alte zurück')});
+$('#bSample').addEventListener('click',()=>{commit(()=>{S=sample()});S.sample=true;save();renderCalc();toast('Beispiel geladen')});
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.target.matches('input,textarea,select'))return;
+  const k=e.key.toLowerCase();
+  if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();redo()}
+});
+
+/* Export */
+const slug=()=>(S.meta.titel||'refa-flussdiagramm').toLowerCase().replace(/[äöüß]/g,c=>({ä:'ae',ö:'oe',ü:'ue',ß:'ss'}[c])).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'refa-flussdiagramm';
+const exRow=r=>({t:r.t,art:NAME[r.t],d:r.d,m:r.m===''?null:num(r.m),z:r.z===''?null:num(r.z),r:r.r});
+const json=()=>JSON.stringify({app:'REFA-Flussdiagramm',version:1,v:S.v,meta:S.meta,ist:S.ist.map(exRow),soll:S.soll.map(exRow)},null,2);
+function csv(){
+  const u=unit(),m=S.meta,L=[],c=v=>{v=String(v??'');if(/^[=+@]/.test(v))v="'"+v;return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  L.push(['REFA-Flussdiagramm',S.v==='ist'?'Ist-Zustand':'Soll-Zustand'],['Arbeitsablauf',m.titel],['Arbeitsgegenstand',m.gegenstand],['Abteilung / Ort',m.ort],['Erstellt von',m.ersteller],['Datum',m.datum],['Menge (Stück)',m.menge],[]);
+  L.push(['Nr.','Ablaufart','Ablaufabschnitt','Weg (m)',`Zeit (${u})`,`Summe Zeit (${u})`,'Bemerkung']);
+  let cum=0;cur().forEach((r,i)=>{cum+=num(r.z);L.push([i+1,NAME[r.t],r.d,r.m===''?'':fmtC(num(r.m)),r.z===''?'':fmtC(num(r.z)),fmtC(cum),r.r])});
+  const s=stats(cur());L.push([],['Ablaufart','Anzahl',`Zeit (${u})`,'Anteil (%)','Weg (m)']);
+  KEYS.forEach(k=>L.push([NAME[k],s.by[k].n,fmtC(s.by[k].z),s.z?fmtC(s.by[k].z/s.z*100):'0',fmtC(s.by[k].m)]));
+  L.push(['Gesamt',s.n,fmtC(s.z),s.z?'100':'0',fmtC(s.m)]);
+  return '﻿'+L.map(r=>r.map(c).join(';')).join('\r\n');
+}
+function svg(){
+  const rows=cur(),s=stats(rows),u=unit(),m=S.meta,cut=(t,n)=>{t=String(t??'');return t.length>n?t.slice(0,n-1)+'…':t};
+  const W=1120,top=84,hh=34,rh=30,y0=top+hh,yF=y0+rows.length*rh,yS=yF+rh+34,H=yS+8*22+10;
+  const sx=j=>402+44*j+20,col=[0,44,400,444,488,532,576,620,700,780,860,W];
+  const o=[`<svg xmlns="http://www.w3.org/2000/svg" width="${W+40}" height="${H+40}" viewBox="-20 -20 ${W+40} ${H+40}" font-family="Arial,Helvetica,sans-serif" font-size="13" fill="#111"><rect x="-20" y="-20" width="${W+40}" height="${H+40}" fill="#fff"/>`];
+  o.push(`<text y="16" font-size="22" font-weight="700">REFA-Flussdiagramm · ${S.v==='ist'?'Ist-Zustand':'Soll-Zustand'}</text><text y="42" font-size="16" font-weight="700">${esc(cut(m.titel||'Ohne Titel',90))}</text>`);
+  o.push(`<text y="64" font-size="12" fill="#555">${esc(cut([['Arbeitsgegenstand',m.gegenstand],['Abteilung/Ort',m.ort],['Erstellt von',m.ersteller],['Datum',m.datum],['Menge',m.menge&&m.menge+' Stück']].filter(p=>p[1]).map(p=>p[0]+': '+p[1]).join('   ·   '),170))}</text>`);
+  o.push(`<rect x="0" y="${top}" width="${W}" height="${hh}" fill="#eef1f4"/>`);
+  const hd=[['Nr.',40,'end'],['Ablaufabschnitt',52,'start'],['Weg m',692,'end'],[`Zeit ${u}`,772,'end'],[`Σ ${u}`,852,'end'],['Bemerkung',868,'start']];
+  hd.forEach(([t,x,a])=>o.push(`<text x="${x}" y="${top+22}" font-weight="700" text-anchor="${a}">${esc(t)}</text>`));
+  KEYS.forEach((k,j)=>o.push(`<path d="${PATH[k]}" transform="translate(${sx(j)-9} ${top+8}) scale(.75)" fill="none" stroke="#111" stroke-width="2"/>`));
+  for(let i=0;i<=rows.length+1;i++){const y=i<=rows.length?y0+i*rh:yF+rh;o.push(`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="${i===0||i===rows.length?'#111':'#d5dbe0'}" stroke-width="${i===0||i===rows.length?1.5:1}"/>`)}
+  col.forEach(x=>o.push(`<line x1="${x}" x2="${x}" y1="${top}" y2="${yF+rh}" stroke="#d5dbe0"/>`));
+  o.push(`<rect x="0" y="${top}" width="${W}" height="${yF+rh-top}" fill="none" stroke="#111" stroke-width="1.5"/>`);
+  if(rows.length>1)o.push(`<polyline points="${rows.map((r,i)=>sx(KEYS.indexOf(r.t))+','+(y0+i*rh+rh/2)).join(' ')}" fill="none" stroke="#111" stroke-width="2"/>`);
+  let cum=0;
+  rows.forEach((r,i)=>{const y=y0+i*rh,cy=y+rh/2;cum+=num(r.z);
+    o.push(`<text x="36" y="${cy+4.5}" text-anchor="end" fill="#555">${i+1}</text><text x="52" y="${cy+4.5}">${esc(cut(r.d,46))}</text>`);
+    KEYS.forEach((k,j)=>{const on=r.t===k;o.push(`<path d="${PATH[k]}" transform="translate(${sx(j)-10} ${cy-10}) scale(.8333)" fill="${on?HEX[k]:'#fff'}" stroke="${on?HEX[k]:'#c3cad1'}" stroke-width="1.8"/>`)});
+    o.push(`<text x="692" y="${cy+4.5}" text-anchor="end">${r.m===''?'':fmt(num(r.m))}</text><text x="772" y="${cy+4.5}" text-anchor="end">${r.z===''?'':fmt(num(r.z))}</text><text x="852" y="${cy+4.5}" text-anchor="end" fill="#555">${fmt(cum)}</text><text x="868" y="${cy+4.5}" fill="#555">${esc(cut(r.r,34))}</text>`);
+  });
+  const fy=yF+rh/2+4.5;
+  o.push(`<text x="52" y="${fy}" font-weight="700">Summe · ${s.n} Schritte</text>`);
+  KEYS.forEach((k,j)=>o.push(`<text x="${sx(j)}" y="${fy}" text-anchor="middle" font-weight="700">${s.by[k].n||''}</text>`));
+  o.push(`<text x="692" y="${fy}" text-anchor="end" font-weight="700">${fmt(s.m)}</text><text x="772" y="${fy}" text-anchor="end" font-weight="700">${fmt(s.z)}</text>`);
+  o.push(`<text y="${yS}" font-size="15" font-weight="700">Auswertung</text>`);
+  const ty=yS+24;[['Ablaufart',28,'start'],['Anzahl',250,'end'],[`Zeit ${u}`,350,'end'],['Anteil',430,'end'],['Weg m',510,'end']].forEach(([t,x,a])=>o.push(`<text x="${x}" y="${ty}" text-anchor="${a}" font-weight="700" fill="#555">${esc(t)}</text>`));
+  KEYS.forEach((k,j)=>{const y=ty+22*(j+1),b=s.by[k];o.push(`<path d="${PATH[k]}" transform="translate(0 ${y-13}) scale(.70)" fill="${HEX[k]}" stroke="${HEX[k]}" stroke-width="2"/><text x="28" y="${y}">${NAME[k]}</text><text x="250" y="${y}" text-anchor="end">${b.n}</text><text x="350" y="${y}" text-anchor="end">${fmt(b.z)}</text><text x="430" y="${y}" text-anchor="end">${s.z?fmt(b.z/s.z*100,0):0} %</text><text x="510" y="${y}" text-anchor="end">${fmt(b.m)}</text>`)});
+  const gy=ty+22*6;o.push(`<line x1="0" x2="510" y1="${gy-15}" y2="${gy-15}" stroke="#111"/><text x="28" y="${gy}" font-weight="700">Gesamt</text><text x="250" y="${gy}" text-anchor="end" font-weight="700">${s.n}</text><text x="350" y="${gy}" text-anchor="end" font-weight="700">${fmt(s.z)}</text><text x="430" y="${gy}" text-anchor="end" font-weight="700">100 %</text><text x="510" y="${gy}" text-anchor="end" font-weight="700">${fmt(s.m)}</text>`);
+  const menge=num(m.menge),kp=[['Durchlaufzeit',`${fmt(s.z)} ${u}`],['Wertschöpfungsanteil (Bearbeiten)',`${s.z?fmt(s.by.B.z/s.z*100,0):0} %`],['Warten und Lagern',`${fmt(s.by.W.z+s.by.L.z)} ${u}`],['Transportweg gesamt',`${fmt(s.m)} m`]];
+  if(menge>1)kp.splice(1,0,['Durchlaufzeit je Stück',`${fmt(s.z/menge,2)} ${u}`]);
+  kp.forEach(([a,b],j)=>{const y=ty+22*(j+1);o.push(`<text x="620" y="${y}" fill="#555">${esc(a)}</text><text x="${W}" y="${y}" text-anchor="end" font-weight="700">${esc(b)}</text>`)});
+  o.push('</svg>');return o.join('');
+}
+const fileOf=f=>f==='json'?{name:slug()+'.json',data:json()}:f==='csv'?{name:`${slug()}-${S.v}.csv`,data:csv()}:{name:`${slug()}-${S.v}.svg`,data:svg()};
+const fmtSel=()=>document.querySelector('[name=fmt]:checked').value;
+const INFO={json:'Projektdatei mit Kopfdaten, Ist und Soll. Später über „Öffnen“ wieder laden.',csv:'Tabelle der aktuellen Variante mit Auswertung, Trennzeichen Semikolon – öffnet direkt in Excel.',svg:'Druckfertige Grafik der aktuellen Variante mit Flusslinie und Auswertung.'};
+function fillExport(){const f=fmtSel(),x=fileOf(f);$('#exTxt').value=x.data.replace(/^﻿/,'');$('#exInfo').textContent=INFO[f]+' Datei: '+x.name;$('#exPrev').hidden=f!=='svg';if(f==='svg')$('#exImg').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x.data)}
+$('#dEx').addEventListener('change',fillExport);
+$('#bExport').addEventListener('click',()=>{fillExport();$('#dEx').showModal()});
+$('#exCopy').addEventListener('click',async()=>{const t=$('#exTxt');try{await navigator.clipboard.writeText(t.value);toast('In die Zwischenablage kopiert')}catch(e){t.select();try{document.execCommand('copy');toast('In die Zwischenablage kopiert')}catch(e2){toast('Kopieren nicht möglich – Text markieren und Strg+C drücken')}}});
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+let dl=null;
+async function saveFile(name,data){
+  if(!framed){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Gespeichert: '+name);return}
+  if(!dl){toast('Speichern ist hier nicht möglich – bitte „Kopieren“ nutzen');return}
+  try{const r=await dl.save({filename:name,data});if(r&&r.status==='saved')toast('Gespeichert: '+name)}
+  catch(e){const c=e&&e.code;toast(c==='declined'?'Speichern abgebrochen':c==='rate_limited'?'Bitte einen Moment warten und erneut versuchen':'Speichern nicht möglich – bitte „Kopieren“ nutzen')}
+}
+$('#exSave').addEventListener('click',()=>{const x=fileOf(fmtSel());saveFile(x.name,x.data)});
+if(framed){
+  $('#bPrint').hidden=true;$('#exSave').hidden=true;
+  try{const p=window.claude&&window.claude.use&&window.claude.use('downloads');if(p&&p.then)p.then(x=>{dl=x;if(x)$('#exSave').hidden=false}).catch(()=>{})}catch(e){}
+}
+$('#bPrint').addEventListener('click',()=>{try{window.print()}catch(e){toast('Drucken ist hier nicht möglich – SVG exportieren')}});
+
+/* Öffnen */
+function loadText(t){try{const n=norm(JSON.parse(t));commit(()=>{S=n});$('#dOp').close();toast('Diagramm geladen')}catch(e){$('#opErr').textContent='Das ist keine gültige Flussdiagramm-Datei (JSON aus „Exportieren“ erwartet).'}}
+$('#bOpen').addEventListener('click',()=>{$('#opErr').textContent='';$('#opTxt').value='';$('#opFile').value='';$('#dOp').showModal()});
+$('#opLoad').addEventListener('click',()=>loadText($('#opTxt').value));
+$('#opFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const t=await f.text();$('#opTxt').value=t;loadText(t)}catch(er){$('#opErr').textContent='Die Datei konnte nicht gelesen werden.'}});
+
+let tt;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+
+function start(d){if(d&&d.S){try{S=norm(d.S)}catch(e){}}render()}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({S}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+}
+</script>
+</body>
+</html>
