@@ -55,11 +55,13 @@ button{cursor:pointer}
 .note{font-size:13px;color:var(--mute);margin:0}
 .res{margin-top:16px;display:grid;gap:18px 32px}
 @media(min-width:900px){.res{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center}}
+.kw{container-type:inline-size}
 .res .kpis{margin-top:0}
+@container (min-width:430px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse}
-#tbl{width:100%;min-width:1060px;table-layout:fixed;isolation:isolate}
+#tbl{width:100%;min-width:1170px;table-layout:fixed;isolation:isolate}
 #tbl th{font-size:13px;font-weight:600;color:var(--mute);text-align:left;padding:10px 6px 8px;border-bottom:2px solid var(--ink);vertical-align:bottom;line-height:1.2}
 #tbl td{border-bottom:1px solid var(--rule2);padding:0 6px;height:44px}
 #tbl .c-nr{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;padding-right:8px}
@@ -100,6 +102,7 @@ table{border-collapse:collapse}
 .sh .trk{height:14px;background:var(--rule2);border-radius:3px;overflow:hidden}
 .sh .trk i{display:block;height:100%;background:var(--c)}
 .sh b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.sh hr{grid-column:1/-1;border:0;border-top:1px solid var(--rule2);margin:4px 0 0}
 .sh b small{color:var(--mute);font-weight:500;font-size:13px;margin-left:6px}
 .card{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:16px}
 .card h2{font-size:clamp(22px,2vw,26px)}
@@ -216,7 +219,7 @@ body{background:#fff;font-size:12px}
       <div class="tl" id="tl"></div>
       <ul class="leg" id="leg"></ul>
     </div>
-    <div class="kpis" id="kpis"></div>
+    <div class="kw"><div class="kpis" id="kpis"></div></div>
   </section>
 
   <div class="vbar">
@@ -231,7 +234,7 @@ body{background:#fff;font-size:12px}
   <section class="sheet" aria-label="Flussdiagramm">
       <div class="scroll">
         <table id="tbl">
-          <colgroup><col style="width:44px"><col><col style="width:44px"><col style="width:44px"><col style="width:44px"><col style="width:44px"><col style="width:44px"><col style="width:78px"><col style="width:84px"><col style="width:84px"><col style="width:190px"><col style="width:136px"></colgroup>
+          <colgroup><col style="width:44px"><col><col style="width:44px"><col style="width:44px"><col style="width:44px"><col style="width:44px"><col style="width:44px"><col style="width:70px"><col style="width:104px"><col style="width:114px"><col style="width:84px"><col style="width:180px"><col style="width:136px"></colgroup>
           <thead><tr>
             <th class="c-nr">Nr.</th><th>Ablaufabschnitt</th>
             <th class="c-s" title="Bearbeiten"><svg viewBox="0 0 24 24" aria-label="Bearbeiten"><use href="#i-B"/></svg></th>
@@ -239,7 +242,7 @@ body{background:#fff;font-size:12px}
             <th class="c-s" title="Prüfen"><svg viewBox="0 0 24 24" aria-label="Prüfen"><use href="#i-P"/></svg></th>
             <th class="c-s" title="Warten"><svg viewBox="0 0 24 24" aria-label="Warten"><use href="#i-W"/></svg></th>
             <th class="c-s" title="Lagern"><svg viewBox="0 0 24 24" aria-label="Lagern"><use href="#i-L"/></svg></th>
-            <th class="c-n">Weg<br>m</th><th class="c-n">Zeit<br><span class="unit">min</span></th><th class="c-n">Σ Zeit<br><span class="unit">min</span></th><th>Bemerkung</th><th class="c-a"><span hidden>Aktionen</span></th>
+            <th class="c-n">Weg<br>m</th><th class="c-n">Prozesszeit<br><span class="unit">min</span></th><th class="c-n">Transportzeit<br><span class="unit">min</span></th><th class="c-n">Σ Zeit<br><span class="unit">min</span></th><th>Bemerkung</th><th class="c-a"><span hidden>Aktionen</span></th>
           </tr></thead>
           <tbody id="tb"></tbody>
           <tfoot id="tf"></tfoot>
@@ -264,7 +267,7 @@ body{background:#fff;font-size:12px}
     </div>
     <div class="card">
       <h3 id="shH">Zeitanteile je Ablaufart</h3>
-      <p class="sub">Anteil an der Durchlaufzeit; nur Bearbeiten ist wertschöpfend</p>
+      <p class="sub">Anteil an der Durchlaufzeit, unten aufgeteilt nach Zeitgliedern; nur Bearbeiten ist wertschöpfend</p>
       <div class="sh" id="share"></div>
     </div>
   </div>
@@ -281,7 +284,7 @@ body{background:#fff;font-size:12px}
     <ol class="how">
       <li>Kopfdaten eintragen: Arbeitsablauf, Arbeitsgegenstand, Menge und Zeiteinheit.</li>
       <li>Schritte anlegen und je Zeile das Symbol der Ablaufart anklicken – die Flusslinie verbindet sie automatisch.</li>
-      <li>Weg in Metern und Zeit je Schritt eintragen; Summen, Durchlaufzeit und Wertschöpfungsanteil rechnen mit.</li>
+      <li>Weg in Metern und die Zeitglieder je Schritt eintragen: Prozesszeit (Bearbeiten, Prüfen, Warten, Lagern) und Transportzeit (Transportieren). Summen, Durchlaufzeit und Wertschöpfungsanteil rechnen mit.</li>
       <li>Mit „Ist als Soll übernehmen“ eine Verbesserung entwerfen und beide Zustände vergleichen.</li>
       <li>Als JSON (zum Weiterbearbeiten), CSV (für Excel) oder SVG-Grafik exportieren.</li>
     </ol>
@@ -340,20 +343,22 @@ const fmtC=n=>String(Math.round(n*100)/100).replace('.',',');
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${k}"/></svg>`;
 const str=v=>v==null?'':typeof v==='number'?String(v).replace('.',','):String(v);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const row=(t,d='',m='',z='',r='')=>({t,d,m:str(m),z:str(z),r});
+const row=(t,d='',m='',pz='',tz='',r='')=>({t,d,m:str(m),pz:str(pz),tz:str(tz),r});
+const ex=(t,d,m,z,r)=>t==='T'?row(t,d,m,'',z,r):row(t,d,m,z,'',r);
+const rz=r=>num(r.pz)+num(r.tz);
 const unit=()=>S.meta.einheit||'min';
 
 document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true">'+KEYS.map(k=>`<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${PATH[k]}"/></symbol>`).join('')+'</svg>');
 
 function sample(){return{sample:true,v:'ist',
   meta:{titel:'Flansch fertigen',gegenstand:'Flansch Ø 120 mm, Stahl S235',ort:'Fertigung Halle 2',ersteller:'M. Beispiel',datum:today(),menge:'50',einheit:'min'},
-  ist:[row('L','Rohteile liegen im Materiallager','',45,'bis Abruf durch Meister'),row('T','Mit Hubwagen zur Säge fahren',60,6),row('W','Warten auf freie Säge','',25,'Säge belegt'),row('B','Stangen auf Länge sägen','',40),row('T','Zur Drehmaschine bringen',45,5),row('W','Liegen vor der Drehmaschine','',35,'Maschine wird gerüstet'),row('B','Flansche drehen (außen und innen)','',95),row('T','Zum Prüfplatz tragen',30,4),row('P','Maße mit Messschieber prüfen','',20,'100 % Kontrolle'),row('W','Warten auf Entgratplatz','',15),row('B','Entgraten','',25),row('T','Ins Zwischenlager bringen',80,7),row('L','Zwischenlager bis Abruf Montage','',60)],
-  soll:[row('L','Rohteile im Materiallager (Kanban-Abruf)','',15,'Abruf vorab'),row('T','Mit Hubwagen zur Säge fahren',60,6),row('B','Stangen auf Länge sägen','',40),row('T','Rollenbahn zur Drehmaschine',10,2,'Maschinen nebeneinander'),row('B','Flansche drehen (außen und innen)','',95,'Rüsten während Sägen'),row('P','Werkerselbstprüfung an der Maschine','',12,'Stichprobe 1 von 5'),row('B','Entgraten direkt an der Maschine','',25),row('T','Direkt zur Montage bringen',70,6)]}}
+  ist:[ex('L','Rohteile liegen im Materiallager','',45,'bis Abruf durch Meister'),ex('T','Mit Hubwagen zur Säge fahren',60,6),ex('W','Warten auf freie Säge','',25,'Säge belegt'),ex('B','Stangen auf Länge sägen','',40),ex('T','Zur Drehmaschine bringen',45,5),ex('W','Liegen vor der Drehmaschine','',35,'Maschine wird gerüstet'),ex('B','Flansche drehen (außen und innen)','',95),ex('T','Zum Prüfplatz tragen',30,4),ex('P','Maße mit Messschieber prüfen','',20,'100 % Kontrolle'),ex('W','Warten auf Entgratplatz','',15),ex('B','Entgraten','',25),ex('T','Ins Zwischenlager bringen',80,7),ex('L','Zwischenlager bis Abruf Montage','',60)],
+  soll:[ex('L','Rohteile im Materiallager (Kanban-Abruf)','',15,'Abruf vorab'),ex('T','Mit Hubwagen zur Säge fahren',60,6),ex('B','Stangen auf Länge sägen','',40),ex('T','Rollenbahn zur Drehmaschine',10,2,'Maschinen nebeneinander'),ex('B','Flansche drehen (außen und innen)','',95,'Rüsten während Sägen'),ex('P','Werkerselbstprüfung an der Maschine','',12,'Stichprobe 1 von 5'),ex('B','Entgraten direkt an der Maschine','',25),ex('T','Direkt zur Montage bringen',70,6)]}}
 function blank(){return{sample:false,v:'ist',meta:{titel:'',gegenstand:'',ort:'',ersteller:'',datum:today(),menge:'1',einheit:'min'},ist:[row('B')],soll:[]}}
 function norm(o){
   if(Array.isArray(o))o={ist:o};
   if(!o||typeof o!=='object'||!Array.isArray(o.ist))throw new Error('format');
-  const rows=a=>Array.isArray(a)?a.filter(r=>r&&typeof r==='object').map(r=>row(KEYS.includes(r.t)?r.t:(KEYS.find(k=>NAME[k]===r.art)||'B'),str(r.d),r.m,r.z,str(r.r))):[];
+  const rows=a=>Array.isArray(a)?a.filter(r=>r&&typeof r==='object').map(r=>{const t=KEYS.includes(r.t)?r.t:(KEYS.find(k=>NAME[k]===r.art)||'B');return 'pz' in r||'tz' in r?row(t,str(r.d),r.m,r.pz,r.tz,str(r.r)):ex(t,str(r.d),r.m,r.z,str(r.r))}):[];
   const m=o.meta&&typeof o.meta==='object'?o.meta:{};
   return{sample:!!o.sample,v:o.v==='soll'?'soll':'ist',meta:{titel:str(m.titel),gegenstand:str(m.gegenstand),ort:str(m.ort),ersteller:str(m.ersteller),datum:/^\d{4}-\d\d-\d\d$/.test(m.datum)?m.datum:'',menge:str(m.menge),einheit:UNITS.includes(m.einheit)?m.einheit:'min'},ist:rows(o.ist),soll:rows(o.soll)};
 }
@@ -361,7 +366,7 @@ let S;
 try{const j=localStorage.getItem(LS);S=j?norm(JSON.parse(j)):sample()}catch(e){S=sample()}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const cur=()=>S[S.v];
-function stats(rows){const o={n:rows.length,z:0,m:0,by:{}};KEYS.forEach(k=>o.by[k]={n:0,z:0,m:0});rows.forEach(r=>{const z=num(r.z),m=num(r.m),b=o.by[r.t];b.n++;b.z+=z;b.m+=m;o.z+=z;o.m+=m});return o}
+function stats(rows){const o={n:rows.length,z:0,pz:0,tz:0,m:0,by:{}};KEYS.forEach(k=>o.by[k]={n:0,z:0,m:0});rows.forEach(r=>{const z=rz(r),m=num(r.m),b=o.by[r.t];b.n++;b.z+=z;b.m+=m;o.z+=z;o.m+=m;o.pz+=num(r.pz);o.tz+=num(r.tz)});return o}
 
 /* Verlauf für Rückgängig / Wiederholen */
 const U=[],R=[];let pend=null;
@@ -381,17 +386,17 @@ function renderTable(){
     const ln=nx?`<svg class="ln" viewBox="0 0 5 2" preserveAspectRatio="none" aria-hidden="true"><line x1="${a+.5}" y1=".5" x2="${KEYS.indexOf(nx.t)+.5}" y2="1.5"/></svg>`:'';
     return `<tr data-i="${i}"><td class="c-nr">${i+1}</td><td><input data-f="d" value="${esc(r.d)}" placeholder="Ablaufabschnitt beschreiben" aria-label="Ablaufabschnitt ${i+1}"></td>`+
     KEYS.map((k,j)=>`<td class="c-s">${j?'':ln}<button type="button" class="sym${r.t===k?' on':''}" data-t="${k}" style="--c:var(--c${k})" aria-pressed="${r.t===k}" aria-label="${NAME[k]}, Schritt ${i+1}" title="${NAME[k]} (Alt+${j+1})">${ico(k)}</button></td>`).join('')+
-    `<td class="c-n"><input data-f="m" inputmode="decimal" value="${esc(r.m)}" aria-label="Weg in Metern, Schritt ${i+1}"></td><td class="c-n"><input data-f="z" inputmode="decimal" value="${esc(r.z)}" aria-label="Zeit, Schritt ${i+1}"></td><td class="c-n cum" data-cum="${i}"></td><td><input data-f="r" value="${esc(r.r)}" aria-label="Bemerkung, Schritt ${i+1}"></td>`+
+    `<td class="c-n"><input data-f="m" inputmode="decimal" value="${esc(r.m)}" aria-label="Weg in Metern, Schritt ${i+1}"></td><td class="c-n"><input data-f="pz" inputmode="decimal" value="${esc(r.pz)}" aria-label="Prozesszeit, Schritt ${i+1}"></td><td class="c-n"><input data-f="tz" inputmode="decimal" value="${esc(r.tz)}" aria-label="Transportzeit, Schritt ${i+1}"></td><td class="c-n cum" data-cum="${i}"></td><td><input data-f="r" value="${esc(r.r)}" aria-label="Bemerkung, Schritt ${i+1}"></td>`+
     `<td class="c-a"><button type="button" class="act" data-a="ins" title="Schritt darunter einfügen" aria-label="Schritt nach ${i+1} einfügen">+</button><button type="button" class="act" data-a="up" title="Nach oben (Alt+↑)" aria-label="Schritt ${i+1} nach oben">↑</button><button type="button" class="act" data-a="down" title="Nach unten (Alt+↓)" aria-label="Schritt ${i+1} nach unten">↓</button><button type="button" class="act del" data-a="del" title="Schritt löschen" aria-label="Schritt ${i+1} löschen">×</button></td></tr>`;
-  }).join(''):`<tr class="empty"><td colspan="12">Noch keine Schritte. Unten eine Ablaufart wählen, um den ersten Ablaufabschnitt anzulegen.</td></tr>`;
+  }).join(''):`<tr class="empty"><td colspan="13">Noch keine Schritte. Unten eine Ablaufart wählen, um den ersten Ablaufabschnitt anzulegen.</td></tr>`;
 }
 
 function renderCalc(){
   const rows=cur(),u=unit();let c=0;
   document.querySelectorAll('.unit').forEach(e=>e.textContent=u);
-  rows.forEach((r,i)=>{c+=num(r.z);const e=tb.querySelector(`[data-cum="${i}"]`);if(e)e.textContent=r.z===''&&!c?'':fmt(c)});
+  rows.forEach((r,i)=>{c+=rz(r);const e=tb.querySelector(`[data-cum="${i}"]`);if(e)e.textContent=r.pz===''&&r.tz===''&&!c?'':fmt(c)});
   const s=stats(rows);
-  $('#tf').innerHTML=`<tr><td></td><td>Summe · ${s.n} ${s.n===1?'Schritt':'Schritte'}</td>${KEYS.map(k=>`<td class="c-s">${s.by[k].n||''}</td>`).join('')}<td class="c-n">${fmt(s.m)}</td><td class="c-n">${fmt(s.z)}</td><td></td><td></td><td></td></tr>`;
+  $('#tf').innerHTML=`<tr><td></td><td>Summe · ${s.n} ${s.n===1?'Schritt':'Schritte'}</td>${KEYS.map(k=>`<td class="c-s">${s.by[k].n||''}</td>`).join('')}<td class="c-n">${fmt(s.m)}</td><td class="c-n">${fmt(s.pz)}</td><td class="c-n">${fmt(s.tz)}</td><td class="c-n">${fmt(s.z)}</td><td></td><td></td></tr>`;
   $('#nIst').textContent=S.ist.length;$('#nSoll').textContent=S.soll.length;
   $('#note').hidden=!S.sample;
   $('#bUndo').disabled=!U.length;$('#bRedo').disabled=!R.length;
@@ -403,10 +408,12 @@ function renderSum(){
   const pB=A.z?A.by.B.z/A.z*100:0,wl=A.by.W.z+A.by.L.z,menge=num(S.meta.menge);
   let head,sub;
   if(both&&I.z&&O.z){const d=I.z-O.z;head=d>0?`Der Soll-Ablauf spart ${fmt(d)} ${u} Durchlaufzeit`:d<0?`Der Soll-Ablauf dauert ${fmt(-d)} ${u} länger`:'Ist und Soll dauern gleich lang';sub=`Ist ${fmt(I.z)} ${u} → Soll ${fmt(O.z)} ${u} (${d>0?'−':d<0?'+':'±'}${fmt(Math.abs(d)/I.z*100,0)} %), Weg ${fmt(I.m)} m → ${fmt(O.m)} m`}
-  else if(A.z){head=`${fmt(pB,0)} % der Durchlaufzeit sind Bearbeitung`;sub=`Warten und Lagern: ${fmt(wl)} ${u} (${fmt(wl/A.z*100,0)} %) – hier liegt das größte Potenzial.`}
-  else{head='Noch keine Zeiten erfasst';sub='Zeit je Ablaufabschnitt eintragen, die Auswertung rechnet sofort mit.'}
+  else if(A.z){head=`${fmt(pB,0)} % der Durchlaufzeit sind Bearbeitung`;sub=`Prozesszeit ${fmt(A.pz)} ${u} + Transportzeit ${fmt(A.tz)} ${u} = Durchlaufzeit ${fmt(A.z)} ${u}`}
+  else{head='Noch keine Zeiten erfasst';sub='Prozesszeit oder Transportzeit je Ablaufabschnitt eintragen, die Auswertung rechnet sofort mit.'}
   $('#sHead').textContent=head;$('#sSub').textContent=sub;
   $('#kpis').innerHTML=`<div class="kpi main"><b>${fmt(A.z)}<small>${u}</small></b><span>Durchlaufzeit ${lab}${menge>1&&A.z?` · ${fmt(A.z/menge,2)} ${u} je Stück`:''}</span></div>`+
+    `<div class="kpi"><b>${fmt(A.pz)}<small>${u}</small></b><span>Prozesszeit · ${A.z?fmt(A.pz/A.z*100,0):0} %</span></div>`+
+    `<div class="kpi"><b>${fmt(A.tz)}<small>${u}</small></b><span>Transportzeit · ${A.z?fmt(A.tz/A.z*100,0):0} %</span></div>`+
     `<div class="kpi"><b>${fmt(pB,0)}<small>%</small></b><span>Wertschöpfung (Bearbeiten)</span><div class="meter"><i style="width:${Math.min(100,pB).toFixed(1)}%"></i></div></div>`+
     `<div class="kpi"><b>${fmt(A.m)}<small>m</small></b><span>Transportweg · ${A.by.T.n} Transporte</span></div>`+
     `<div class="kpi"><b>${fmt(wl)}<small>${u}</small></b><span>Warten und Lagern · ${A.by.W.n+A.by.L.n} Schritte</span></div>`;
@@ -414,11 +421,14 @@ function renderSum(){
   $('#cmp').innerHTML=`<thead><tr><th>Ablaufart</th><th>Ist</th><th>Soll</th><th>Δ</th></tr></thead><tbody>`+
     KEYS.map(k=>`<tr><td style="--c:var(--c${k})">${ico(k)}${NAME[k]}</td><td>${fmt(I.by[k].z)}<small>${I.by[k].n}×</small></td><td>${has?`${fmt(O.by[k].z)}<small>${O.by[k].n}×</small>`:'–'}</td><td>${dlt(I.by[k].z,O.by[k].z)}</td></tr>`).join('')+
     `<tr class="tot"><td>Durchlaufzeit</td><td>${fmt(I.z)}<small>${I.n}×</small></td><td>${has?`${fmt(O.z)}<small>${O.n}×</small>`:'–'}</td><td>${dlt(I.z,O.z)}</td></tr>`+
+    `<tr><td>davon Prozesszeit</td><td>${fmt(I.pz)}</td><td>${has?fmt(O.pz):'–'}</td><td>${dlt(I.pz,O.pz)}</td></tr>`+
+    `<tr><td>davon Transportzeit</td><td>${fmt(I.tz)}</td><td>${has?fmt(O.tz):'–'}</td><td>${dlt(I.tz,O.tz)}</td></tr>`+
     `<tr><td>Weg in m</td><td>${fmt(I.m)}</td><td>${has?fmt(O.m):'–'}</td><td>${dlt(I.m,O.m)}</td></tr></tbody>`;
-  const mx=Math.max(I.z,O.z)||1,line=(k,rows,t)=>{const segs=rows.map((r,i)=>[r,i]).filter(([r])=>num(r.z)>0);return `<span class="k">${k}</span><div class="track"><div class="bar" style="width:${(t/mx*100).toFixed(2)}%">${segs.map(([r,i])=>`<i style="flex-grow:${num(r.z)};background:var(--c${r.t})" title="${i+1}. ${esc(r.d||NAME[r.t])} · ${fmt(num(r.z))} ${u}"></i>`).join('')}</div></div><span class="v">${t?fmt(t)+' '+u:'–'}</span>`};
+  const mx=Math.max(I.z,O.z)||1,line=(k,rows,t)=>{const segs=rows.map((r,i)=>[r,i]).filter(([r])=>rz(r)>0);return `<span class="k">${k}</span><div class="track"><div class="bar" style="width:${(t/mx*100).toFixed(2)}%">${segs.map(([r,i])=>`<i style="flex-grow:${rz(r)};background:var(--c${r.t})" title="${i+1}. ${esc(r.d||NAME[r.t])} · ${fmt(rz(r))} ${u}"></i>`).join('')}</div></div><span class="v">${t?fmt(t)+' '+u:'–'}</span>`};
   $('#tl').innerHTML=line('Ist',S.ist,I.z)+line('Soll',S.soll,O.z);
   $('#shH').textContent='Zeitanteile je Ablaufart ('+lab+')';
-  $('#share').innerHTML=KEYS.map(k=>{const p=A.z?A.by[k].z/A.z*100:0;return `<span style="--c:var(--c${k})">${ico(k)}${NAME[k]}</span><div class="trk" style="--c:var(--c${k})"><i style="width:${p.toFixed(1)}%"></i></div><b>${fmt(A.by[k].z)} ${u}<small>${fmt(p,0)} %</small></b>`}).join('');
+  $('#share').innerHTML=KEYS.map(k=>{const p=A.z?A.by[k].z/A.z*100:0;return `<span style="--c:var(--c${k})">${ico(k)}${NAME[k]}</span><div class="trk" style="--c:var(--c${k})"><i style="width:${p.toFixed(1)}%"></i></div><b>${fmt(A.by[k].z)} ${u}<small>${fmt(p,0)} %</small></b>`}).join('')+'<hr>'+
+    [['Prozesszeit',A.pz,'var(--ink)'],['Transportzeit',A.tz,'var(--cT)']].map(([n,z,c])=>{const p=A.z?z/A.z*100:0;return `<span>${n}</span><div class="trk" style="--c:${c}"><i style="width:${p.toFixed(1)}%"></i></div><b>${fmt(z)} ${u}<small>${fmt(p,0)} %</small></b>`}).join('');
   $('#leg').innerHTML=KEYS.map(k=>`<li style="--c:var(--c${k})">${ico(k)}${NAME[k]}</li>`).join('');
 }
 
@@ -432,7 +442,7 @@ function render(focus){
 }
 
 /* Bearbeiten im Blatt */
-const setType=(i,k)=>{if(cur()[i]&&cur()[i].t!==k)commit(()=>{cur()[i].t=k},[i,`[data-t="${k}"]`])};
+const setType=(i,k)=>{const r=cur()[i];if(!r||r.t===k)return;commit(()=>{if(k==='T'&&r.tz===''&&r.pz!==''){r.tz=r.pz;r.pz=''}else if(r.t==='T'&&k!=='T'&&r.pz===''&&r.tz!==''){r.pz=r.tz;r.tz=''}r.t=k},[i,`[data-t="${k}"]`])};
 const move=(i,d)=>{const j=i+d,a=cur();if(j<0||j>=a.length)return;commit(()=>{[a[i],a[j]]=[a[j],a[i]]},[j,`[data-a="${d<0?'up':'down'}"]`])};
 document.addEventListener('focusin',e=>{if(e.target.matches('[data-f],[data-m]'))pend=JSON.stringify(S)});
 document.addEventListener('focusout',()=>{pend=null});
@@ -469,48 +479,51 @@ document.addEventListener('keydown',e=>{
 
 /* Export */
 const slug=()=>(S.meta.titel||'refa-flussdiagramm').toLowerCase().replace(/[äöüß]/g,c=>({ä:'ae',ö:'oe',ü:'ue',ß:'ss'}[c])).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'refa-flussdiagramm';
-const exRow=r=>({t:r.t,art:NAME[r.t],d:r.d,m:r.m===''?null:num(r.m),z:r.z===''?null:num(r.z),r:r.r});
-const json=()=>JSON.stringify({app:'REFA-Flussdiagramm',version:1,v:S.v,meta:S.meta,ist:S.ist.map(exRow),soll:S.soll.map(exRow)},null,2);
+const nv=v=>v===''?null:num(v);
+const exRow=r=>({t:r.t,art:NAME[r.t],d:r.d,m:nv(r.m),pz:nv(r.pz),tz:nv(r.tz),r:r.r});
+const json=()=>JSON.stringify({app:'REFA-Flussdiagramm',version:2,v:S.v,meta:S.meta,ist:S.ist.map(exRow),soll:S.soll.map(exRow)},null,2);
 function csv(){
   const u=unit(),m=S.meta,L=[],c=v=>{v=String(v??'');if(/^[=+@]/.test(v))v="'"+v;return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   L.push(['REFA-Flussdiagramm',S.v==='ist'?'Ist-Zustand':'Soll-Zustand'],['Arbeitsablauf',m.titel],['Arbeitsgegenstand',m.gegenstand],['Abteilung / Ort',m.ort],['Erstellt von',m.ersteller],['Datum',m.datum],['Menge (Stück)',m.menge],[]);
-  L.push(['Nr.','Ablaufart','Ablaufabschnitt','Weg (m)',`Zeit (${u})`,`Summe Zeit (${u})`,'Bemerkung']);
-  let cum=0;cur().forEach((r,i)=>{cum+=num(r.z);L.push([i+1,NAME[r.t],r.d,r.m===''?'':fmtC(num(r.m)),r.z===''?'':fmtC(num(r.z)),fmtC(cum),r.r])});
+  const cv=v=>v===''?'':fmtC(num(v));
+  L.push(['Nr.','Ablaufart','Ablaufabschnitt','Weg (m)',`Prozesszeit (${u})`,`Transportzeit (${u})`,`Summe Zeit (${u})`,'Bemerkung']);
+  let cum=0;cur().forEach((r,i)=>{cum+=rz(r);L.push([i+1,NAME[r.t],r.d,cv(r.m),cv(r.pz),cv(r.tz),fmtC(cum),r.r])});
   const s=stats(cur());L.push([],['Ablaufart','Anzahl',`Zeit (${u})`,'Anteil (%)','Weg (m)']);
   KEYS.forEach(k=>L.push([NAME[k],s.by[k].n,fmtC(s.by[k].z),s.z?fmtC(s.by[k].z/s.z*100):'0',fmtC(s.by[k].m)]));
-  L.push(['Gesamt',s.n,fmtC(s.z),s.z?'100':'0',fmtC(s.m)]);
+  L.push(['Gesamt',s.n,fmtC(s.z),s.z?'100':'0',fmtC(s.m)],[],['Zeitglied',`Zeit (${u})`,'Anteil (%)'],['Prozesszeit',fmtC(s.pz),s.z?fmtC(s.pz/s.z*100):'0'],['Transportzeit',fmtC(s.tz),s.z?fmtC(s.tz/s.z*100):'0'],['Durchlaufzeit',fmtC(s.z),s.z?'100':'0']);
   return '﻿'+L.map(r=>r.map(c).join(';')).join('\r\n');
 }
 function svg(){
   const rows=cur(),s=stats(rows),u=unit(),m=S.meta,cut=(t,n)=>{t=String(t??'');return t.length>n?t.slice(0,n-1)+'…':t};
-  const W=1120,top=84,hh=34,rh=30,y0=top+hh,yF=y0+rows.length*rh,yS=yF+rh+34,H=yS+8*22+10;
-  const sx=j=>402+44*j+20,col=[0,44,400,444,488,532,576,620,700,780,860,W];
+  const W=1120,top=84,hh=34,rh=30,y0=top+hh,yF=y0+rows.length*rh,yS=yF+rh+34,H=yS+10*22+10;
+  const sx=j=>402+44*j+20,col=[0,44,400,444,488,532,576,620,690,790,890,960,W];
   const o=[`<svg xmlns="http://www.w3.org/2000/svg" width="${W+40}" height="${H+40}" viewBox="-20 -20 ${W+40} ${H+40}" font-family="Arial,Helvetica,sans-serif" font-size="13" fill="#111"><rect x="-20" y="-20" width="${W+40}" height="${H+40}" fill="#fff"/>`];
   o.push(`<text y="16" font-size="22" font-weight="700">REFA-Flussdiagramm · ${S.v==='ist'?'Ist-Zustand':'Soll-Zustand'}</text><text y="42" font-size="16" font-weight="700">${esc(cut(m.titel||'Ohne Titel',90))}</text>`);
   o.push(`<text y="64" font-size="12" fill="#555">${esc(cut([['Arbeitsgegenstand',m.gegenstand],['Abteilung/Ort',m.ort],['Erstellt von',m.ersteller],['Datum',m.datum],['Menge',m.menge&&m.menge+' Stück']].filter(p=>p[1]).map(p=>p[0]+': '+p[1]).join('   ·   '),170))}</text>`);
   o.push(`<rect x="0" y="${top}" width="${W}" height="${hh}" fill="#eef1f4"/>`);
-  const hd=[['Nr.',40,'end'],['Ablaufabschnitt',52,'start'],['Weg m',692,'end'],[`Zeit ${u}`,772,'end'],[`Σ ${u}`,852,'end'],['Bemerkung',868,'start']];
-  hd.forEach(([t,x,a])=>o.push(`<text x="${x}" y="${top+22}" font-weight="700" text-anchor="${a}">${esc(t)}</text>`));
+  const hd=[['Nr.',40,'end'],['Ablaufabschnitt',52,'start'],['Weg','m',682,'end'],['Prozesszeit',u,782,'end'],['Transportzeit',u,882,'end'],['Σ Zeit',u,952,'end'],['Bemerkung',968,'start']];
+  hd.forEach(h=>{if(h.length===3)o.push(`<text x="${h[1]}" y="${top+22}" font-weight="700" text-anchor="${h[2]}">${esc(h[0])}</text>`);else o.push(`<text x="${h[2]}" y="${top+15}" font-weight="700" text-anchor="end">${esc(h[0])}</text><text x="${h[2]}" y="${top+29}" font-size="11" fill="#555" text-anchor="end">${esc(h[1])}</text>`)});
   KEYS.forEach((k,j)=>o.push(`<path d="${PATH[k]}" transform="translate(${sx(j)-9} ${top+8}) scale(.75)" fill="none" stroke="#111" stroke-width="2"/>`));
   for(let i=0;i<=rows.length+1;i++){const y=i<=rows.length?y0+i*rh:yF+rh;o.push(`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="${i===0||i===rows.length?'#111':'#d5dbe0'}" stroke-width="${i===0||i===rows.length?1.5:1}"/>`)}
   col.forEach(x=>o.push(`<line x1="${x}" x2="${x}" y1="${top}" y2="${yF+rh}" stroke="#d5dbe0"/>`));
   o.push(`<rect x="0" y="${top}" width="${W}" height="${yF+rh-top}" fill="none" stroke="#111" stroke-width="1.5"/>`);
   if(rows.length>1)o.push(`<polyline points="${rows.map((r,i)=>sx(KEYS.indexOf(r.t))+','+(y0+i*rh+rh/2)).join(' ')}" fill="none" stroke="#111" stroke-width="2"/>`);
   let cum=0;
-  rows.forEach((r,i)=>{const y=y0+i*rh,cy=y+rh/2;cum+=num(r.z);
+  rows.forEach((r,i)=>{const y=y0+i*rh,cy=y+rh/2;cum+=rz(r);
     o.push(`<text x="36" y="${cy+4.5}" text-anchor="end" fill="#555">${i+1}</text><text x="52" y="${cy+4.5}">${esc(cut(r.d,46))}</text>`);
     KEYS.forEach((k,j)=>{const on=r.t===k;o.push(`<path d="${PATH[k]}" transform="translate(${sx(j)-10} ${cy-10}) scale(.8333)" fill="${on?HEX[k]:'#fff'}" stroke="${on?HEX[k]:'#c3cad1'}" stroke-width="1.8"/>`)});
-    o.push(`<text x="692" y="${cy+4.5}" text-anchor="end">${r.m===''?'':fmt(num(r.m))}</text><text x="772" y="${cy+4.5}" text-anchor="end">${r.z===''?'':fmt(num(r.z))}</text><text x="852" y="${cy+4.5}" text-anchor="end" fill="#555">${fmt(cum)}</text><text x="868" y="${cy+4.5}" fill="#555">${esc(cut(r.r,34))}</text>`);
+    const f=v=>v===''?'':fmt(num(v));
+    o.push(`<text x="682" y="${cy+4.5}" text-anchor="end">${f(r.m)}</text><text x="782" y="${cy+4.5}" text-anchor="end">${f(r.pz)}</text><text x="882" y="${cy+4.5}" text-anchor="end">${f(r.tz)}</text><text x="952" y="${cy+4.5}" text-anchor="end" fill="#555">${fmt(cum)}</text><text x="968" y="${cy+4.5}" fill="#555">${esc(cut(r.r,21))}</text>`);
   });
   const fy=yF+rh/2+4.5;
   o.push(`<text x="52" y="${fy}" font-weight="700">Summe · ${s.n} Schritte</text>`);
   KEYS.forEach((k,j)=>o.push(`<text x="${sx(j)}" y="${fy}" text-anchor="middle" font-weight="700">${s.by[k].n||''}</text>`));
-  o.push(`<text x="692" y="${fy}" text-anchor="end" font-weight="700">${fmt(s.m)}</text><text x="772" y="${fy}" text-anchor="end" font-weight="700">${fmt(s.z)}</text>`);
+  o.push(`<text x="682" y="${fy}" text-anchor="end" font-weight="700">${fmt(s.m)}</text><text x="782" y="${fy}" text-anchor="end" font-weight="700">${fmt(s.pz)}</text><text x="882" y="${fy}" text-anchor="end" font-weight="700">${fmt(s.tz)}</text><text x="952" y="${fy}" text-anchor="end" font-weight="700">${fmt(s.z)}</text>`);
   o.push(`<text y="${yS}" font-size="15" font-weight="700">Auswertung</text>`);
   const ty=yS+24;[['Ablaufart',28,'start'],['Anzahl',250,'end'],[`Zeit ${u}`,350,'end'],['Anteil',430,'end'],['Weg m',510,'end']].forEach(([t,x,a])=>o.push(`<text x="${x}" y="${ty}" text-anchor="${a}" font-weight="700" fill="#555">${esc(t)}</text>`));
   KEYS.forEach((k,j)=>{const y=ty+22*(j+1),b=s.by[k];o.push(`<path d="${PATH[k]}" transform="translate(0 ${y-13}) scale(.70)" fill="${HEX[k]}" stroke="${HEX[k]}" stroke-width="2"/><text x="28" y="${y}">${NAME[k]}</text><text x="250" y="${y}" text-anchor="end">${b.n}</text><text x="350" y="${y}" text-anchor="end">${fmt(b.z)}</text><text x="430" y="${y}" text-anchor="end">${s.z?fmt(b.z/s.z*100,0):0} %</text><text x="510" y="${y}" text-anchor="end">${fmt(b.m)}</text>`)});
   const gy=ty+22*6;o.push(`<line x1="0" x2="510" y1="${gy-15}" y2="${gy-15}" stroke="#111"/><text x="28" y="${gy}" font-weight="700">Gesamt</text><text x="250" y="${gy}" text-anchor="end" font-weight="700">${s.n}</text><text x="350" y="${gy}" text-anchor="end" font-weight="700">${fmt(s.z)}</text><text x="430" y="${gy}" text-anchor="end" font-weight="700">100 %</text><text x="510" y="${gy}" text-anchor="end" font-weight="700">${fmt(s.m)}</text>`);
-  const menge=num(m.menge),kp=[['Durchlaufzeit',`${fmt(s.z)} ${u}`],['Wertschöpfungsanteil (Bearbeiten)',`${s.z?fmt(s.by.B.z/s.z*100,0):0} %`],['Warten und Lagern',`${fmt(s.by.W.z+s.by.L.z)} ${u}`],['Transportweg gesamt',`${fmt(s.m)} m`]];
+  const menge=num(m.menge),kp=[['Durchlaufzeit',`${fmt(s.z)} ${u}`],['Prozesszeit',`${fmt(s.pz)} ${u}`],['Transportzeit',`${fmt(s.tz)} ${u}`],['Wertschöpfungsanteil (Bearbeiten)',`${s.z?fmt(s.by.B.z/s.z*100,0):0} %`],['Warten und Lagern',`${fmt(s.by.W.z+s.by.L.z)} ${u}`],['Transportweg gesamt',`${fmt(s.m)} m`]];
   if(menge>1)kp.splice(1,0,['Durchlaufzeit je Stück',`${fmt(s.z/menge,2)} ${u}`]);
   kp.forEach(([a,b],j)=>{const y=ty+22*(j+1);o.push(`<text x="620" y="${y}" fill="#555">${esc(a)}</text><text x="${W}" y="${y}" text-anchor="end" font-weight="700">${esc(b)}</text>`)});
   o.push('</svg>');return o.join('');
